@@ -1,0 +1,20 @@
+name: build
+
+on: push
+
+jobs:
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install ninja
+      - run: cmake --preset macos-universal
+      - run: cmake --build --preset macos-universal
+      - run: ctest --test-dir build --output-on-failure
+      - name: pluginval
+        run: |
+          curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+          unzip -q pv.zip
+          for p in VST3/HitToMIDI.vst3 Components/HitToMIDI.component; do
+            pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process --validate ~/Library/Audio/Plug-Ins/$p
+          done
