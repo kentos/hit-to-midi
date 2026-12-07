@@ -1,0 +1,5 @@
+exclude:
+  - test-plan.md
+  - luna-findings.md
+plugins:
+  - jekyll-sitemap

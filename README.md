@@ -4,7 +4,7 @@ Audio insert plugin that turns transients into MIDI notes. VST3, AU and Standalo
 
 ![HitToMIDI with eight kicks detected at different velocities](docs/screenshot.png)
 
-See the [user guide](docs/user-guide.md).
+See the [website](https://kentos.github.io/hit-to-midi/) and the [user guide](docs/user-guide.md).
 
 ## Build
 

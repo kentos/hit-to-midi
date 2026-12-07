@@ -3,11 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HitToMIDI</title>
-<meta name="description" content="Turn drum hits into MIDI notes. A VST3 and AU plugin for macOS, made for LUNA.">
-<meta property="og:title" content="HitToMIDI">
-<meta property="og:description" content="Turn drum hits into MIDI notes. VST3 and AU for macOS.">
+<title>HitToMIDI – Free Drums to MIDI Plugin for Mac (VST3, AU)</title>
+<meta name="description" content="Free drum to MIDI plugin for macOS. Converts kick, snare and tom transients to MIDI notes with velocity. VST3, AU and Standalone, made for LUNA.">
+<link rel="canonical" href="https://kentos.github.io/hit-to-midi/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kentos.github.io/hit-to-midi/">
+<meta property="og:title" content="HitToMIDI – Free Drums to MIDI Plugin for Mac">
+<meta property="og:description" content="Converts drum transients to MIDI notes with velocity. VST3, AU and Standalone for macOS.">
 <meta property="og:image" content="https://kentos.github.io/hit-to-midi/screenshot.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "HitToMIDI",
+  "description": "Free drums to MIDI plugin for macOS. Converts drum transients to MIDI notes with velocity.",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "macOS 11 or later",
+  "url": "https://kentos.github.io/hit-to-midi/",
+  "downloadUrl": "https://github.com/kentos/hit-to-midi/releases/latest",
+  "image": "https://kentos.github.io/hit-to-midi/screenshot.png",
+  "offers": {
+   "@type": "Offer",
+   "price": "0",
+   "priceCurrency": "USD"
+  }
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+   {
+    "@type": "Question",
+    "name": "How do I convert drums to MIDI in LUNA?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Put HitToMIDI as an insert on the drum track and play the part from the start. Then drag “Drag MIDI” to the empty area below the last track. LUNA makes a new instrument track with a note at each hit."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Is there a free drum to MIDI plugin for Mac?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Yes. HitToMIDI is free. It runs on macOS 11 or later, on Apple Silicon and Intel Macs, as a VST3 and AU plugin and as a standalone app."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Does it work in Logic, Ableton Live or REAPER?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "It loads in every DAW that supports VST3 or AU, and capture and drag works in all of them. Live MIDI output, to play a sampler while the track plays, works in DAWs that route plugin MIDI, such as REAPER, Live and Bitwig."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Can it convert a full drum kit from one stereo track?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "No. Each instance sends one MIDI note. Put one instance on each close-mic track, for example kick, snare and toms. The detect filters help to ignore bleed from the other drums."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "How accurate is the timing?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Captured notes start at the beginning of each transient, less than 1 ms off, and the result is the same at all buffer sizes. Live MIDI output comes about 3 ms after the hit, because the plugin measures the velocity first."
+    }
+   }
+  ]
+ }
+]
+</script>
 <style>
   :root {
     --bg: #15191d;
@@ -81,6 +151,17 @@
   .install li { margin: 6px 0; }
   .install li::marker { color: var(--hit); font-weight: 700; }
 
+  .prose { max-width: 720px; color: var(--muted); }
+  .prose p { margin: 0 0 16px; }
+  .faq { max-width: 760px; margin-top: 24px; }
+  .faq details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+  .faq summary { cursor: pointer; font-weight: 600; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::before { content: "+"; display: inline-block; width: 22px; color: var(--hit); font-weight: 700; }
+  .faq details[open] summary::before { content: "–"; }
+  .faq details p { margin: 10px 0 0 22px; color: var(--muted); }
+  h2 + .prose { margin-top: 20px; }
+
   footer.wrap { padding-top: 72px; padding-bottom: 48px; color: var(--muted); font-size: 14px; text-align: center; }
 
   @media (max-width: 760px) {
@@ -96,8 +177,8 @@
   <div class="logo" aria-hidden="true">
     <i style="height:40%"></i><i class="h" style="height:100%"></i><i style="height:60%"></i><i style="height:30%"></i><i class="h" style="height:80%"></i><i style="height:45%"></i>
   </div>
-  <h1>Your drums, <span>as MIDI</span>.</h1>
-  <p class="lead">HitToMIDI finds every hit on a drum track and turns it into a MIDI note, on the beat and with the right velocity. Put it on the kick, play, and drag the notes into your session.</p>
+  <h1>Drums to MIDI, <span>on the transient</span>.</h1>
+  <p class="lead">HitToMIDI is a free drum to MIDI plugin for Mac. It finds every hit on a kick, snare or tom track and turns it into a MIDI note, on the beat and with the right velocity.</p>
   <div class="cta">
     <a class="btn primary" href="https://github.com/kentos/hit-to-midi/releases/latest">Download for macOS</a>
     <a class="btn ghost" href="https://github.com/kentos/hit-to-midi">View on GitHub</a>
@@ -160,6 +241,15 @@
   </section>
 
   <section>
+    <h2>Convert drum audio to MIDI</h2>
+    <div class="prose">
+      <p>HitToMIDI is an audio to MIDI converter made for drums. It uses transient detection: it follows the level of the signal, marks the point where each hit starts, and turns these transients into MIDI notes. The velocity of each note follows how hard the drum was played.</p>
+      <p>Use it for drum replacement and drum augmentation. Convert the kick to MIDI and trigger a new sample from the MIDI track, or convert the snare to MIDI to layer a clap or a room sample in time with the real performance. With live MIDI output, it also works as a drum trigger, so a sampler plays along with a recorded track.</p>
+      <p>To convert a recording without playing the session, drop a WAV, AIFF, FLAC or MP3 file on the window. To convert many files, use the <code>wav2mid</code> command-line tool.</p>
+    </div>
+  </section>
+
+  <section>
     <h2>Details</h2>
     <div class="specs">
       <div class="spec"><b>Formats</b>VST3, AU, Standalone</div>
@@ -178,6 +268,32 @@
         <li>Right-click the file, select <b>Open</b>, then select <b>Open</b> again. If macOS still blocks it, go to System Settings &gt; Privacy &amp; Security and select <b>Open Anyway</b>.</li>
         <li>Restart your DAW. Read the <a href="user-guide.html">user guide</a> to set up HitToMIDI in LUNA.</li>
       </ol>
+    </div>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <div class="faq">
+      <details>
+        <summary>How do I convert drums to MIDI in LUNA?</summary>
+        <p>Put HitToMIDI as an insert on the drum track and play the part from the start. Then drag “Drag MIDI” to the empty area below the last track. LUNA makes a new instrument track with a note at each hit.</p>
+      </details>
+      <details>
+        <summary>Is there a free drum to MIDI plugin for Mac?</summary>
+        <p>Yes. HitToMIDI is free. It runs on macOS 11 or later, on Apple Silicon and Intel Macs, as a VST3 and AU plugin and as a standalone app.</p>
+      </details>
+      <details>
+        <summary>Does it work in Logic, Ableton Live or REAPER?</summary>
+        <p>It loads in every DAW that supports VST3 or AU, and capture and drag works in all of them. Live MIDI output, to play a sampler while the track plays, works in DAWs that route plugin MIDI, such as REAPER, Live and Bitwig.</p>
+      </details>
+      <details>
+        <summary>Can it convert a full drum kit from one stereo track?</summary>
+        <p>No. Each instance sends one MIDI note. Put one instance on each close-mic track, for example kick, snare and toms. The detect filters help to ignore bleed from the other drums.</p>
+      </details>
+      <details>
+        <summary>How accurate is the timing?</summary>
+        <p>Captured notes start at the beginning of each transient, less than 1 ms off, and the result is the same at all buffer sizes. Live MIDI output comes about 3 ms after the hit, because the plugin measures the velocity first.</p>
+      </details>
     </div>
   </section>
 </main>
