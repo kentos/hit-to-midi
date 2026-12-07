@@ -38,7 +38,7 @@ int velocityForPeak (double peakDb, const DetectorSettings& s)
     if (s.fixedVelocity)
         return s.velocityMax;
 
-    const auto t = std::clamp ((peakDb - s.thresholdDb) / std::max (-s.thresholdDb, 1.0), 0.0, 1.0);
+    const auto t = std::clamp ((peakDb - s.thresholdDb) / std::max (-s.thresholdDb, 0.1), 0.0, 1.0);
     const auto shaped = std::pow (t, std::pow (3.0, s.velocityCurve));
     const auto v = (int) std::lround (s.velocityMin + shaped * (s.velocityMax - s.velocityMin));
     return std::clamp (v, 1, 127);
@@ -160,29 +160,6 @@ bool Detector::step (float x)
 
     ++position;
     return reported;
-}
-
-std::vector<Hit> detectAll (const float* const* channels, int numChannels, int64_t numSamples,
-                            double sampleRate, const DetectorSettings& settings)
-{
-    Detector d;
-    d.prepare (sampleRate, settings);
-
-    std::vector<Hit> hits;
-    auto collect = [&hits] (const Hit& h) { hits.push_back (h); };
-
-    std::vector<const float*> ptrs (numChannels);
-    constexpr int64_t chunk = 1 << 16;
-    for (int64_t start = 0; start < numSamples; start += chunk)
-    {
-        for (int c = 0; c < numChannels; ++c)
-            ptrs[c] = channels[c] + start;
-        d.process (ptrs.data(), numChannels, (int) std::min (chunk, numSamples - start), collect);
-    }
-
-    d.finish (collect);
-
-    return hits;
 }
 
 } // namespace htm

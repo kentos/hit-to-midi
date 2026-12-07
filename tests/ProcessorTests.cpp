@@ -182,8 +182,10 @@ TEST_CASE ("a file that cannot be read keeps the capture")
 
     p.analyseFile (juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("missing.wav"));
     for (int i = 0; i < 500 && p.isAnalysing(); ++i)
+    {
         juce::Thread::sleep (10);
-    p.collectCapture();
+        p.collectCapture();
+    }
 
     CHECK (p.hasAnalysisFailed());
     CHECK (p.getCapture().size() == 8);

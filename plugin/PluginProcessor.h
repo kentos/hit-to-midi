@@ -55,11 +55,7 @@ public:
     // Capture store, message thread only.
     void collectCapture();
     const std::vector<CapturedHit>& getCapture() const { return capture; }
-    void clearCapture()
-    {
-        capture.clear();
-        analysisFailed = false;
-    }
+    void clearCapture();
     std::vector<uint8_t> captureAsMidiFile() const;
     void analyseFile (const juce::File&);
     bool isAnalysing() const { return analysing; }
@@ -120,9 +116,10 @@ private:
 
     std::vector<CapturedHit> capture;
     std::mutex analysisLock;
-    std::optional<std::vector<CapturedHit>> analysed;
-    std::atomic<bool> analysing { false }, analysisFailed { false };
-    std::atomic<int> analysisId { 0 }; // a job stops when a newer one starts or the processor is destroyed
+    std::optional<std::optional<std::vector<CapturedHit>>> analysed; // empty inner optional = the file cannot be read
+    bool analysing = false, analysisFailed = false;
+    std::atomic<int> analysisId { 0 }; // a job stops when this changes
+    void stopAnalysis();
     juce::ThreadPool analysisPool { juce::ThreadPoolOptions().withNumberOfThreads (1) };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HitToMIDIProcessor)

@@ -53,12 +53,13 @@ public:
         }
     }
 
-    // Feeds silence until the last velocity window ends, so a hit at the very end is reported.
+    // Completes the last velocity window, so a hit at the very end is reported. Holding the last sample
+    // instead of dropping to silence keeps a signal that ends loud from triggering a false hit.
     template <typename OnHit>
     void finish (OnHit&& onHit)
     {
         for (int64_t i = 0; i <= peakWindowSamples; ++i)
-            if (step (0.0f))
+            if (step ((float) dcX))
                 onHit (pending);
     }
 
@@ -89,8 +90,5 @@ private:
     double peak = 0;
     Hit pending {};
 };
-
-std::vector<Hit> detectAll (const float* const* channels, int numChannels, int64_t numSamples,
-                            double sampleRate, const DetectorSettings&);
 
 } // namespace htm

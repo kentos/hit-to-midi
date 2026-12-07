@@ -56,8 +56,14 @@ std::vector<int64_t> hitPositions (double sr)
 
 std::vector<Hit> detect (const Signal& x, double sr, const DetectorSettings& s = {})
 {
+    Detector d;
+    d.prepare (sr, s);
+    std::vector<Hit> hits;
+    auto collect = [&hits] (const Hit& h) { hits.push_back (h); };
     const float* ch[] = { x.data() };
-    return detectAll (ch, 1, (int64_t) x.size(), sr, s);
+    d.process (ch, 1, (int) x.size(), collect);
+    d.finish (collect);
+    return hits;
 }
 
 void requireHitsAt (const std::vector<Hit>& hits, const std::vector<int64_t>& positions, double sr)
@@ -119,6 +125,8 @@ TEST_CASE ("velocity mapping")
     s.velocityCurve = -1.0;
     CHECK (velocityForPeak (-12.0, s) > linear);
 
+    s.thresholdDb = -0.5;
+    CHECK (velocityForPeak (0.0, s) == s.velocityMax);
     s.thresholdDb = 0.0;
     CHECK (velocityForPeak (0.0, s) == s.velocityMin);
     CHECK (velocityForPeak (3.0, s) == s.velocityMax);
@@ -135,6 +143,17 @@ TEST_CASE ("sustained sine gives no hits")
     auto x = silence (sr, 4.0);
     addFadedIn (x, sr, [] (double t) { return 0.5 * std::sin (2.0 * std::numbers::pi * 100.0 * t); });
     CHECK (detect (x, sr).empty());
+}
+
+TEST_CASE ("a signal that ends loud gives no false hit")
+{
+    constexpr double sr = 48000.0;
+    auto x = silence (sr, 5.0);
+    for (size_t i = 0; i < x.size(); ++i)
+        x[i] = (float) (0.1 * (double) i / sr);
+    DetectorSettings s;
+    s.thresholdDb = -50.0;
+    CHECK (detect (x, sr, s).empty());
 }
 
 TEST_CASE ("DC offset does not hide hits")

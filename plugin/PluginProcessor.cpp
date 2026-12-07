@@ -215,10 +215,26 @@ void HitToMIDIProcessor::collectCapture()
     const std::scoped_lock lock (analysisLock);
     if (analysed)
     {
-        capture = std::move (*analysed);
+        analysisFailed = ! *analysed;
+        if (*analysed)
+            capture = std::move (**analysed);
         analysed.reset();
         analysing = false;
     }
+}
+
+void HitToMIDIProcessor::clearCapture()
+{
+    capture.clear();
+    stopAnalysis();
+}
+
+void HitToMIDIProcessor::stopAnalysis()
+{
+    const std::scoped_lock lock (analysisLock);
+    ++analysisId;
+    analysed.reset();
+    analysing = analysisFailed = false;
 }
 
 std::vector<uint8_t> HitToMIDIProcessor::captureAsMidiFile() const
@@ -236,25 +252,23 @@ std::vector<uint8_t> HitToMIDIProcessor::captureAsMidiFile() const
 
 void HitToMIDIProcessor::analyseFile (const juce::File& file)
 {
+    stopAnalysis();
     analysing = true;
-    analysisFailed = false;
-    analysisPool.addJob ([this, file, id = ++analysisId, settings = readSettings(), tempo = bpm.load()]
+    analysisPool.addJob ([this, file, id = analysisId.load(), settings = readSettings(), tempo = bpm.load()]
     {
         const auto result = ::analyseFile (file, settings, [this, id] { return analysisId != id; });
 
-        const std::scoped_lock lock (analysisLock);
-        if (analysisId != id)
-            return;
-        if (! result)
+        std::optional<std::vector<CapturedHit>> hits;
+        if (result)
         {
-            analysisFailed = true;
-            analysing = false;
-            return;
+            hits.emplace();
+            for (const auto& h : result->hits)
+                hits->push_back ({ (double) h.onset / result->sampleRate * tempo / 60.0, h.velocity });
         }
-        std::vector<CapturedHit> hits;
-        for (const auto& h : result->hits)
-            hits.push_back ({ (double) h.onset / result->sampleRate * tempo / 60.0, h.velocity });
-        analysed = std::move (hits);
+
+        const std::scoped_lock lock (analysisLock);
+        if (analysisId == id)
+            analysed = std::move (hits);
     });
 }
 

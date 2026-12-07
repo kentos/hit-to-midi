@@ -29,8 +29,10 @@ std::optional<FileAnalysis> analyseFile (const juce::File& file, const htm::Dete
     for (juce::int64 start = 0; start < reader->lengthInSamples; start += chunk.getNumSamples())
     {
         const auto n = (int) std::min<juce::int64> (chunk.getNumSamples(), reader->lengthInSamples - start);
-        if (shouldStop() || ! reader->read (&chunk, 0, n, start, true, true))
+        if (shouldStop())
             return {};
+        if (! reader->read (&chunk, 0, n, start, true, true))
+            break; // compressed formats can report an estimated length
         detector.process (chunk.getArrayOfReadPointers(), chunk.getNumChannels(), n, collect);
     }
     detector.finish (collect);
