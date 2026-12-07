@@ -118,6 +118,10 @@ TEST_CASE ("velocity mapping")
     CHECK (velocityForPeak (-12.0, s) < linear);
     s.velocityCurve = -1.0;
     CHECK (velocityForPeak (-12.0, s) > linear);
+
+    s.thresholdDb = 0.0;
+    CHECK (velocityForPeak (0.0, s) == s.velocityMin);
+    CHECK (velocityForPeak (3.0, s) == s.velocityMax);
 }
 
 TEST_CASE ("silence gives no hits")

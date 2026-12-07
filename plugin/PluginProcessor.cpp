@@ -209,6 +209,7 @@ void HitToMIDIProcessor::collectCapture()
             capture.clear();
         else
             capture.push_back (hit);
+        analysisFailed = false;
     });
 
     const std::scoped_lock lock (analysisLock);
@@ -224,22 +225,35 @@ std::vector<uint8_t> HitToMIDIProcessor::captureAsMidiFile() const
 {
     const double lengthQn = noteLength / 1000.0 * bpm / 60.0;
     std::vector<htm::MidiNote> notes;
-    for (const auto& hit : capture)
-        notes.push_back ({ hit.ppq, lengthQn, (int) note, hit.velocity, (int) channel });
+    for (size_t i = 0; i < capture.size(); ++i)
+    {
+        // Like the live output, a note ends at the next hit.
+        const auto length = i + 1 < capture.size() ? std::min (lengthQn, capture[i + 1].ppq - capture[i].ppq) : lengthQn;
+        notes.push_back ({ capture[i].ppq, length, (int) note, capture[i].velocity, (int) channel });
+    }
     return htm::writeMidiFile (notes, bpm);
 }
 
 void HitToMIDIProcessor::analyseFile (const juce::File& file)
 {
     analysing = true;
-    analysisPool.addJob ([this, file, settings = readSettings(), tempo = bpm.load()]
+    analysisFailed = false;
+    analysisPool.addJob ([this, file, id = ++analysisId, settings = readSettings(), tempo = bpm.load()]
     {
-        std::vector<CapturedHit> hits;
-        if (const auto result = ::analyseFile (file, settings))
-            for (const auto& h : result->hits)
-                hits.push_back ({ (double) h.onset / result->sampleRate * tempo / 60.0, h.velocity });
+        const auto result = ::analyseFile (file, settings, [this, id] { return analysisId != id; });
 
         const std::scoped_lock lock (analysisLock);
+        if (analysisId != id)
+            return;
+        if (! result)
+        {
+            analysisFailed = true;
+            analysing = false;
+            return;
+        }
+        std::vector<CapturedHit> hits;
+        for (const auto& h : result->hits)
+            hits.push_back ({ (double) h.onset / result->sampleRate * tempo / 60.0, h.velocity });
         analysed = std::move (hits);
     });
 }

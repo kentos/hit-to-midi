@@ -134,6 +134,61 @@ TEST_CASE ("capture stamps hits on the timeline")
     }
 }
 
+TEST_CASE ("dragged MIDI notes end at the next hit")
+{
+    juce::ScopedJuceInitialiser_GUI juce;
+
+    PlayHead playHead;
+    HitToMIDIProcessor p;
+    p.setPlayHead (&playHead);
+    p.prepareToPlay (sr, 512);
+    auto* noteLength = p.params.getParameter ("noteLength");
+    noteLength->setValueNotifyingHost (noteLength->convertTo0to1 (1000.0f));
+
+    auto audio = kicks (playHead.bpm, 0);
+    run (p, audio, 512, &playHead);
+    p.collectCapture();
+    REQUIRE (p.getCapture().size() == 8);
+
+    const auto bytes = p.captureAsMidiFile();
+    juce::MemoryInputStream stream (bytes.data(), bytes.size(), false);
+    juce::MidiFile file;
+    REQUIRE (file.readFrom (stream));
+    juce::MidiMessageSequence notes (*file.getTrack (0));
+    notes.updateMatchedPairs();
+
+    std::vector<int> noteOns;
+    for (int i = 0; i < notes.getNumEvents(); ++i)
+        if (notes.getEventPointer (i)->message.isNoteOn())
+            noteOns.push_back (i);
+    REQUIRE (noteOns.size() == 8);
+    for (size_t i = 0; i + 1 < noteOns.size(); ++i)
+        CHECK (notes.getTimeOfMatchingKeyUp (noteOns[i]) <= notes.getEventTime (noteOns[i + 1]));
+}
+
+TEST_CASE ("a file that cannot be read keeps the capture")
+{
+    juce::ScopedJuceInitialiser_GUI juce;
+
+    PlayHead playHead;
+    HitToMIDIProcessor p;
+    p.setPlayHead (&playHead);
+    p.prepareToPlay (sr, 512);
+
+    auto audio = kicks (playHead.bpm, 0);
+    run (p, audio, 512, &playHead);
+    p.collectCapture();
+    REQUIRE (p.getCapture().size() == 8);
+
+    p.analyseFile (juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("missing.wav"));
+    for (int i = 0; i < 500 && p.isAnalysing(); ++i)
+        juce::Thread::sleep (10);
+    p.collectCapture();
+
+    CHECK (p.hasAnalysisFailed());
+    CHECK (p.getCapture().size() == 8);
+}
+
 TEST_CASE ("state save and restore keeps every parameter")
 {
     juce::ScopedJuceInitialiser_GUI juce;

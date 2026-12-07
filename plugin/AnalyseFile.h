@@ -4,6 +4,7 @@
 
 #include <juce_audio_formats/juce_audio_formats.h>
 
+#include <functional>
 #include <optional>
 
 struct FileAnalysis
@@ -13,4 +14,5 @@ struct FileAnalysis
 };
 
 bool canAnalyse (const juce::File&);
-std::optional<FileAnalysis> analyseFile (const juce::File&, const htm::DetectorSettings&);
+std::optional<FileAnalysis> analyseFile (const juce::File&, const htm::DetectorSettings&,
+                                         const std::function<bool()>& shouldStop = [] { return false; });

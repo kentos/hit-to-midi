@@ -24,6 +24,7 @@ public:
     static constexpr double displayPointSeconds = 0.005;
 
     HitToMIDIProcessor();
+    ~HitToMIDIProcessor() override { ++analysisId; }
 
     bool isBusesLayoutSupported (const BusesLayout&) const override;
     void prepareToPlay (double sampleRate, int maxBlockSize) override;
@@ -54,10 +55,15 @@ public:
     // Capture store, message thread only.
     void collectCapture();
     const std::vector<CapturedHit>& getCapture() const { return capture; }
-    void clearCapture() { capture.clear(); }
+    void clearCapture()
+    {
+        capture.clear();
+        analysisFailed = false;
+    }
     std::vector<uint8_t> captureAsMidiFile() const;
     void analyseFile (const juce::File&);
     bool isAnalysing() const { return analysing; }
+    bool hasAnalysisFailed() const { return analysisFailed; }
 
     template <typename Callback>
     void readDisplay (Callback&& callback)
@@ -115,7 +121,8 @@ private:
     std::vector<CapturedHit> capture;
     std::mutex analysisLock;
     std::optional<std::vector<CapturedHit>> analysed;
-    std::atomic<bool> analysing { false };
+    std::atomic<bool> analysing { false }, analysisFailed { false };
+    std::atomic<int> analysisId { 0 }; // a job stops when a newer one starts or the processor is destroyed
     juce::ThreadPool analysisPool { juce::ThreadPoolOptions().withNumberOfThreads (1) };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HitToMIDIProcessor)

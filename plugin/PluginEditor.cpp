@@ -258,6 +258,7 @@ void HitToMIDIEditor::timerCallback()
     const auto count = (int) hitToMidi.getCapture().size();
     status.setText (fileOver                  ? "Drop to analyse the file"
                     : hitToMidi.isAnalysing() ? "Analysing..."
+                    : hitToMidi.hasAnalysisFailed() ? "Cannot read the file"
                     : count == 0              ? "Play to capture hits, or drop an audio file here"
                                               : juce::String (count) + (count == 1 ? " hit" : " hits") + " captured\nDrag below the tracks for a new track",
                     juce::dontSendNotification);

@@ -13,9 +13,13 @@ int main (int argc, char* argv[])
         return 1;
     }
 
+    // JUCE reads a long option's value only from "--name=value", and treats "-24" as an option.
     auto option = [&] (const char* name, double fallback)
     {
-        return args.containsOption (name) ? args.getValueForOption (name).getDoubleValue() : fallback;
+        for (int i = 2; i + 1 < args.size(); ++i)
+            if (args[i].text == name)
+                return args[i + 1].text.getDoubleValue();
+        return fallback;
     };
 
     htm::DetectorSettings s;

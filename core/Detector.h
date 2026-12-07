@@ -53,6 +53,15 @@ public:
         }
     }
 
+    // Feeds silence until the last velocity window ends, so a hit at the very end is reported.
+    template <typename OnHit>
+    void finish (OnHit&& onHit)
+    {
+        for (int64_t i = 0; i <= peakWindowSamples; ++i)
+            if (step (0.0f))
+                onHit (pending);
+    }
+
 private:
     struct Biquad
     {
@@ -81,7 +90,6 @@ private:
     Hit pending {};
 };
 
-// Runs a whole signal through a fresh detector, including the tail of the last velocity window.
 std::vector<Hit> detectAll (const float* const* channels, int numChannels, int64_t numSamples,
                             double sampleRate, const DetectorSettings&);
 

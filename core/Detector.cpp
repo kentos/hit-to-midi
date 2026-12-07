@@ -38,7 +38,7 @@ int velocityForPeak (double peakDb, const DetectorSettings& s)
     if (s.fixedVelocity)
         return s.velocityMax;
 
-    const auto t = std::clamp ((peakDb - s.thresholdDb) / -s.thresholdDb, 0.0, 1.0);
+    const auto t = std::clamp ((peakDb - s.thresholdDb) / std::max (-s.thresholdDb, 1.0), 0.0, 1.0);
     const auto shaped = std::pow (t, std::pow (3.0, s.velocityCurve));
     const auto v = (int) std::lround (s.velocityMin + shaped * (s.velocityMax - s.velocityMin));
     return std::clamp (v, 1, 127);
@@ -180,9 +180,7 @@ std::vector<Hit> detectAll (const float* const* channels, int numChannels, int64
         d.process (ptrs.data(), numChannels, (int) std::min (chunk, numSamples - start), collect);
     }
 
-    std::vector<float> silence ((size_t) std::ceil (peakWindowMs * sampleRate / 1000.0) + 1);
-    std::fill (ptrs.begin(), ptrs.end(), silence.data());
-    d.process (ptrs.data(), numChannels, (int) silence.size(), collect);
+    d.finish (collect);
 
     return hits;
 }
