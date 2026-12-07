@@ -2,6 +2,8 @@
 
 Audio insert plugin that turns transients into MIDI notes. VST3, AU and Standalone, macOS.
 
+![HitToMIDI with eight kicks detected at different velocities](docs/screenshot.png)
+
 See the [user guide](docs/user-guide.md).
 
 ## Build
