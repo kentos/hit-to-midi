@@ -24,6 +24,8 @@ cp -R $ARTEFACTS/AU/HitToMIDI.component $STAGE/au/
 cp -R $ARTEFACTS/Standalone/HitToMIDI.app $STAGE/app/
 
 for bundle in $STAGE/vst3/HitToMIDI.vst3 $STAGE/au/HitToMIDI.component $STAGE/app/HitToMIDI.app; do
+    mkdir -p $bundle/Contents/Resources
+    cp LICENSE THIRD_PARTY_NOTICES.txt $bundle/Contents/Resources/
     if [[ -n ${APP_IDENTITY:-} ]]; then
         codesign --force --options runtime --timestamp --sign "$APP_IDENTITY" $bundle
     else

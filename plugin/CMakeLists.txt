@@ -1,5 +1,5 @@
 juce_add_plugin(HitToMIDI
-    COMPANY_NAME "Placeholder"
+    COMPANY_NAME "@kentos"
     BUNDLE_ID com.placeholder.hittomidi
     PLUGIN_MANUFACTURER_CODE Xmpl
     PLUGIN_CODE Htmd

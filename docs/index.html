@@ -28,7 +28,8 @@
    "@type": "Offer",
    "price": "0",
    "priceCurrency": "USD"
-  }
+  },
+  "license": "https://www.gnu.org/licenses/agpl-3.0.html"
  },
  {
   "@context": "https://schema.org",
@@ -64,6 +65,14 @@
     "acceptedAnswer": {
      "@type": "Answer",
      "text": "No. Each instance sends one MIDI note. Put one instance on each close-mic track, for example kick, snare and toms. The detect filters help to ignore bleed from the other drums."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Can I use it for commercial music?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Yes. The AGPLv3 licence applies to the software, not to what you make with it. The MIDI and music that you make with HitToMIDI are yours."
     }
    },
    {
@@ -162,6 +171,8 @@
   .faq details p { margin: 10px 0 0 22px; color: var(--muted); }
   h2 + .prose { margin-top: 20px; }
 
+  footer p { margin: 0 0 12px; }
+  footer .legal { font-size: 12px; opacity: .8; max-width: 760px; margin: 0 auto; }
   footer.wrap { padding-top: 72px; padding-bottom: 48px; color: var(--muted); font-size: 14px; text-align: center; }
 
   @media (max-width: 760px) {
@@ -255,7 +266,7 @@
       <div class="spec"><b>Formats</b>VST3, AU, Standalone</div>
       <div class="spec"><b>System</b>macOS 11 or later</div>
       <div class="spec"><b>Processors</b>Apple Silicon and Intel</div>
-      <div class="spec"><b>Price</b>Free, source on GitHub</div>
+      <div class="spec"><b>Licence</b>Free, <a href="https://github.com/kentos/hit-to-midi/blob/main/LICENSE">AGPLv3</a></div>
     </div>
   </section>
 
@@ -291,6 +302,10 @@
         <p>No. Each instance sends one MIDI note. Put one instance on each close-mic track, for example kick, snare and toms. The detect filters help to ignore bleed from the other drums.</p>
       </details>
       <details>
+        <summary>Can I use it for commercial music?</summary>
+        <p>Yes. The AGPLv3 licence applies to the software, not to what you make with it. The MIDI and music that you make with HitToMIDI are yours.</p>
+      </details>
+      <details>
         <summary>How accurate is the timing?</summary>
         <p>Captured notes start at the beginning of each transient, less than 1 ms off, and the result is the same at all buffer sizes. Live MIDI output comes about 3 ms after the hit, because the plugin measures the velocity first.</p>
       </details>
@@ -299,7 +314,9 @@
 </main>
 
 <footer class="wrap">
-  HitToMIDI · <a href="https://github.com/kentos/hit-to-midi">Source on GitHub</a> · Built with <a href="https://juce.com">JUCE</a>
+  <p>© 2026 Kent Cederström · <a href="https://github.com/kentos/hit-to-midi">Source on GitHub</a> · Licensed under the <a href="https://github.com/kentos/hit-to-midi/blob/main/LICENSE">GNU AGPLv3</a> · Built with <a href="https://juce.com">JUCE</a> (<a href="https://github.com/kentos/hit-to-midi/blob/main/THIRD_PARTY_NOTICES.txt">third-party notices</a>)</p>
+  <p class="legal">HitToMIDI is provided as is, without any warranty. You use it at your own risk.<br>
+  VST is a registered trademark of Steinberg Media Technologies GmbH. Audio Units, Logic and macOS are trademarks of Apple Inc. LUNA is a trademark of Universal Audio, Inc. REAPER, Ableton Live and Bitwig are trademarks of their owners. HitToMIDI is not affiliated with or endorsed by any of these companies.</p>
 </footer>
 </body>
 </html>

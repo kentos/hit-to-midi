@@ -58,11 +58,22 @@ LUNA cannot route the MIDI output of an insert to an instrument track (see `docs
 
 | Value | Placeholder | Where |
 |---|---|---|
-| Company name | `Placeholder` | `plugin/CMakeLists.txt` |
 | Manufacturer code | `Xmpl` | `plugin/CMakeLists.txt` |
 | Plugin code | `Htmd` | `plugin/CMakeLists.txt` |
 | Bundle ID | `com.placeholder.hittomidi` | `plugin/CMakeLists.txt`, `tools/package.sh` |
 
 ## Licence
 
-JUCE is dual-licensed. To distribute this plugin you need a JUCE licence, or you must release the plugin under AGPLv3.
+Copyright (C) 2026 Kent Cederström
+
+HitToMIDI is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License version 3, as published by the Free Software Foundation. See [LICENSE](LICENSE).
+
+HitToMIDI is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. You use it at your own risk.
+
+The licence applies to the software, not to what you make with it. MIDI and music that you make with HitToMIDI are yours.
+
+HitToMIDI uses JUCE under the AGPLv3, and the VST3 SDK (MIT), AudioUnitSDK (Apache 2.0) and other libraries under their own licences. See [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt). The installer puts both files in each plugin and app bundle, in `Contents/Resources`.
+
+### Trademarks
+
+VST is a registered trademark of Steinberg Media Technologies GmbH. Audio Units, Logic and macOS are trademarks of Apple Inc. LUNA is a trademark of Universal Audio, Inc. REAPER is a trademark of Cockos Incorporated, Ableton Live of Ableton AG, and Bitwig of Bitwig GmbH. HitToMIDI is not affiliated with or endorsed by any of these companies.
